@@ -1,0 +1,4 @@
+--patch-module
+com.jadenreynolds=_
+--add-reads
+com.jadenreynolds=ALL-UNNAMED
