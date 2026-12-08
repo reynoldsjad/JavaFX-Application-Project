@@ -34,11 +34,12 @@ class InventoryServiceTest {
     }
 
     @Test
-    void searchItemsMatchesCaseInsensitiveNameOrCategory() {
-        List<EquipmentItem> results = service.searchItems("canon");
-
-        assertEquals(1, results.size());
-        assertEquals("EQ-1", results.get(0).getItemId());
+    void searchItemsMatchesCaseInsensitiveNameOrCategoryAndHandlesBlankQuery() {
+        assertEquals(1, service.searchItems("canon").size());
+        assertEquals(1, service.searchItems("audio").size());
+        assertEquals(2, service.searchItems("").size());
+        assertEquals(2, service.searchItems("   ").size());
+        assertEquals(2, service.searchItems(null).size());
     }
 
     @Test
@@ -49,6 +50,9 @@ class InventoryServiceTest {
         assertNotNull(record);
         assertFalse(camera.isAvailable());
         assertTrue(service.getAvailableItems().isEmpty());
+        assertEquals(1, service.getActiveRecords().size());
+        assertEquals(record, service.getActiveRecordForItem("EQ-1"));
+        assertEquals(1, service.getActiveCheckoutCount("B-1"));
     }
 
     @Test
@@ -60,6 +64,15 @@ class InventoryServiceTest {
 
         assertTrue(camera.isAvailable());
         assertNotNull(record.getReturnDate());
+        assertNull(service.getActiveRecordForItem("EQ-1"));
+    }
+
+    @Test
+    void returnItemThrowsWhenItemNotCheckedOutOrUnknown() {
+        assertThrows(IllegalStateException.class,
+                () -> service.returnItem("EQ-1", LocalDate.now()));
+        assertThrows(IllegalArgumentException.class,
+                () -> service.returnItem("EQ-999", LocalDate.now()));
     }
 
     @Test
@@ -69,6 +82,16 @@ class InventoryServiceTest {
         assertThrows(IllegalStateException.class,
                 () -> service.checkoutItem("EQ-2", "B-1", dueDate));
         assertTrue(brokenMic.isAvailable());
+    }
+
+    @Test
+    void checkoutItemRejectsMissingItemOrBorrower() {
+        LocalDate dueDate = LocalDate.now().plusDays(7);
+
+        assertThrows(IllegalArgumentException.class,
+                () -> service.checkoutItem("EQ-999", "B-1", dueDate));
+        assertThrows(IllegalArgumentException.class,
+                () -> service.checkoutItem("EQ-1", "B-999", dueDate));
     }
 
     @Test
@@ -93,9 +116,7 @@ class InventoryServiceTest {
         LocalDate dueDate = LocalDate.of(2026, 11, 25);
         LocalDate currentDate = LocalDate.of(2026, 12, 3);
 
-        CheckoutRecord overdueRecord = service.checkoutItem("EQ-1", "B-1", checkoutDate, dueDate);;
-        // If your checkoutItem uses LocalDate.now(), construct CheckoutRecord directly
-        // and add it via a test helper or overridable clock/date parameter so dates are deterministic:
+        CheckoutRecord overdueRecord = service.checkoutItem("EQ-1", "B-1", checkoutDate, dueDate);
         EquipmentItem secondItem = new EquipmentItem(
                 "EQ-3", "Aputure 120d", "Lighting", ItemCondition.GOOD);
         service.addItem(secondItem);
@@ -107,5 +128,20 @@ class InventoryServiceTest {
 
         assertThrows(IllegalStateException.class,
                 () -> service.checkoutItem("EQ-3", "B-1", currentDate.plusDays(5)));
+    }
+
+    @Test
+    void sampleDataSeederPopulatesInventoryBorrowersAndActiveCheckouts() {
+        InventoryService seededService = new InventoryService();
+        SampleDataSeeder.seed(seededService);
+
+        assertEquals(7, seededService.getAllItems().size());
+        assertEquals(3, seededService.getBorrowers().size());
+        assertEquals(2, seededService.getActiveRecords().size());
+        assertNotNull(seededService.getActiveRecordForItem("EQ-1002"));
+        assertNotNull(seededService.getActiveRecordForItem("EQ-1006"));
+        assertTrue(seededService.hasOverdueItems("B-3012", LocalDate.now()));
+        assertFalse(seededService.hasOverdueItems("B-2045", LocalDate.now()));
+        assertFalse(seededService.hasOverdueItems("B-4401", LocalDate.now()));
     }
 }
