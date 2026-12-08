@@ -106,6 +106,25 @@
                 </execution>
             </executions>
         </plugin>
+        <plugin>
+    <groupId>de.elnarion.maven</groupId>
+    <artifactId>plantuml-generator-maven-plugin</artifactId>
+    <version>3.0.1</version>
+    <executions>
+        <execution>
+            <phase>process-classes</phase>
+            <goals>
+                <goal>generate</goal>
+            </goals>
+            <configuration>
+                <scanPackages>
+                    <scanPackage>com.jadenreynolds</scanPackage>
+                </scanPackages>
+                <outputFilename>classes.puml</outputFilename>
+            </configuration>
+        </execution>
+    </executions>
+</plugin>
         </plugins>
     </build>
 </project>
