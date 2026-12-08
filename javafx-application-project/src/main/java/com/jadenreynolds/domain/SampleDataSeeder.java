@@ -2,11 +2,20 @@ package com.jadenreynolds.domain;
 
 import java.time.LocalDate;
 
+/**
+ * Seeds the inventory service with sample equipment, borrowers, and checkouts.
+ */
 public final class SampleDataSeeder {
 
     private SampleDataSeeder() {
     }
 
+    /**
+     * Populates the supplied inventory service with demonstration data.
+     *
+     * @param service the inventory service to populate
+     * @throws NullPointerException if {@code service} is {@code null}
+     */
     public static void seed(InventoryService service) {
         EquipmentItem eq1001 = new EquipmentItem("EQ-1001", "Canon EOS R5", "Camera", ItemCondition.EXCELLENT);
         EquipmentItem eq1002 = new EquipmentItem("EQ-1002", "Manfrotto Tripod", "Support", ItemCondition.GOOD);

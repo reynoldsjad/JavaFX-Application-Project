@@ -31,6 +31,9 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
+/**
+ * Controls the primary equipment inventory and checkout JavaFX view.
+ */
 public class PrimaryController {
 
     @FXML private TextField searchField;
@@ -53,6 +56,9 @@ public class PrimaryController {
     private final InventoryService service = new InventoryService();
     private final ObservableList<EquipmentItem> visibleItems = FXCollections.observableArrayList();
 
+    /**
+     * Initializes the controller, sample data, table configuration, and UI bindings.
+     */
     @FXML
     public void initialize() {
         SampleDataSeeder.seed(service);
@@ -103,6 +109,12 @@ public class PrimaryController {
 
     private void configureBorrowerComboBox() {
         StringConverter<Borrower> converter = new StringConverter<>() {
+            /**
+             * Converts a borrower into the text shown in the borrower controls.
+             *
+             * @param b the borrower to format
+             * @return the formatted borrower description, or an empty string for {@code null}
+             */
             @Override
             public String toString(Borrower b) {
                 if (b == null) {
@@ -112,6 +124,12 @@ public class PrimaryController {
                 return b.getBorrowerId() + ": " + b.getFullName() + " (" + active + "/" + b.getMaxAllowedItems() + ")";
             }
 
+            /**
+             * Converts text back into a borrower; borrower values are selected directly by the UI.
+             *
+             * @param string the text to convert
+             * @return always {@code null}
+             */
             @Override
             public Borrower fromString(String string) {
                 return null;

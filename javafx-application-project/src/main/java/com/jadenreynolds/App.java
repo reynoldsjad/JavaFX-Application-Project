@@ -8,10 +8,19 @@ import javafx.stage.Stage;
 
 import java.io.IOException;
 
+/**
+ * JavaFX application entry point for the inventory and equipment checkout manager.
+ */
 public class App extends Application {
 
     private static Scene scene;
 
+    /**
+     * Initializes and displays the application's primary stage.
+     *
+     * @param stage the primary application stage
+     * @throws IOException if the primary FXML view cannot be loaded
+     */
     @Override
     public void start(Stage stage) throws IOException {
         scene = new Scene(loadFXML("primary"), 1120, 680);
@@ -29,6 +38,11 @@ public class App extends Application {
         return fxmlLoader.load();
     }
 
+    /**
+     * Launches the JavaFX application.
+     *
+     * @param args command-line arguments passed to JavaFX
+     */
     public static void main(String[] args) {
         launch();
     }
